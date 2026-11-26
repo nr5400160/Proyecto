@@ -21,11 +21,24 @@ const Registro = () => {
     direccion: ""
   });
 
-  const handleChange = (campo) => (e) =>
+  const handleChange = (campo) => (e) => {
+    let valor = e.target.value;
+
+    // Solo letras, tildes, ñ y espacios para nombres y apellidos
+    if (['nombre_1', 'nombre_2', 'apellido_1', 'apellido_2'].includes(campo)) {
+      valor = valor.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');
+    }
+
+    // Solo números y máximo 10 dígitos para documento y teléfono
+    if (['documento', 'telefono'].includes(campo)) {
+      valor = valor.replace(/\D/g, '').slice(0, 10);
+    }
+
     setFormData({
       ...formData,
-      [campo]: e.target.value
+      [campo]: valor
     });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -53,7 +66,7 @@ const Registro = () => {
         direccion_comp: formData.direccion
       };
 
-      const resp = await fetch("http://localhost:3001/api/registro", {
+      const resp = await fetch("https://localhost:3001/api/registro", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

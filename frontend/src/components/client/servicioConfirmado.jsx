@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import Swal from 'sweetalert2';
-import { fetchseguro } from "../../utils/fetchseguro";
+import {fetchseguro} from "../../utils/fetchseguro"
 
 function ServicioConfirmado() {
     const navigate = useNavigate();
@@ -9,7 +9,9 @@ function ServicioConfirmado() {
     const tecnicoNombre = "Fabio Alexander Rojas Lara";
     const [cargando, setCargando] = useState(false);
 
+
     const datos = location.state;
+
 
     if (!datos) {
         return (
@@ -20,6 +22,7 @@ function ServicioConfirmado() {
         );
     }
 
+
     const confirmarReserva = async () => {
         setCargando(true);
         try {
@@ -28,8 +31,9 @@ function ServicioConfirmado() {
                 throw new Error("Debes iniciar sesión para agendar un servicio.");
             }
 
+
             // Hacemos una única petición a tu backend en Node
-            const respuesta = await fetchseguro("http://localhost:3001/api/solicitud", {
+           const respuesta = await fetchseguro("https://localhost:3001/api/solicitud", {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -44,29 +48,32 @@ function ServicioConfirmado() {
                 })
             });
 
+
             if (!respuesta.ok) {
                 const errorData = await respuesta.json();
                 throw new Error(errorData.error || "Error al crear la solicitud en el servidor.");
             }
 
+
             // Notificación vía correo
             try {
-                await fetchseguro("http://localhost:3001/api/notificaciones/enviar", {
+                await fetchseguro("https://localhost:3001/api/notificaciones/enviar", {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        nombreCliente: datos.nombreCliente, 
-                        email: datos.gmail, 
+                        nombreCliente: datos.nombreCliente,
+                        email: datos.gmail,
                         estado: "Pendiente",
-                        fecha_solicitud: datos.fecha, 
+                        fecha_solicitud: datos.fecha,
                         hora: datos.hora,
-                        descripcion: datos.descripcion, 
+                        descripcion: datos.descripcion,
                         nombre_equipo: datos.equipo
                     })
                 });
             } catch (err) {
                 console.warn("La solicitud se guardó, pero hubo un problema enviando el correo.");
             }
+
 
             await Swal.fire({
                 icon: "success",
@@ -75,8 +82,15 @@ function ServicioConfirmado() {
                 confirmButtonColor: '#1abc9c'
             });
 
+
+            localStorage.removeItem("borrador_formulario_solicitud");
+            localStorage.removeItem("borrador_hora");
+            localStorage.removeItem("borrador_fecha");
+
+
             // Redirigir al usuario al Home después del éxito
-            navigate("/"); 
+            navigate("/");
+
 
         } catch (error) {
             console.error("Error en la confirmación:", error);
@@ -89,6 +103,7 @@ function ServicioConfirmado() {
             setCargando(false);
         }
     };
+
 
     return (
         <section className="py-4">
@@ -112,10 +127,12 @@ function ServicioConfirmado() {
                             }}></i>
                         </div>
 
+
                         <p className="py-3" style={{ fontSize: '28px', color: '#1abc9c', margin: '0', lineHeight: '1.2', fontWeight: 'bold' }}>
                             Validación de Reserva
                         </p>
                     </div>
+
 
                     <div className="container d-flex justify-content-center py-5">
                         <div className="card shadow-lg border-0 rounded-4 p-4" style={{ maxWidth: '600px', width: '100%' }}>
@@ -123,8 +140,10 @@ function ServicioConfirmado() {
                                 <h2 className="card-title fw-bold mb-3">Verifica tu servicio</h2>
                                 <h6 className="card-text text-muted mb-4">Por favor revisa los detalles de tu solicitud antes de confirmar la reserva.</h6>
 
+
                                 <div className="alert-border border-2 p-4 mb-4" style={{ backgroundColor: '#f2d2d2', borderRadius: '1rem', border: '1px solid #f2d2d2' }}>
                                     <p className="fw-bold mb-3 d-flex align-items-center text-start" style={{ color: '#fe1515', fontWeight: '500' }}>Resumen del servicio</p>
+
 
                                     <div className="container-fluid p-0">
                                         <div className="row g-4 text-start">
@@ -133,20 +152,24 @@ function ServicioConfirmado() {
                                                 <p className="text-dark fw-normal">{datos.fecha} a las {datos.hora}</p>
                                             </div>
 
+
                                             <div className="col-12 col-md-6">
                                                 <p className="text-muted mb-1">Cliente:</p>
                                                 <p className="text-dark fw-normal text-uppercase">{datos.nombreCliente} {datos.apellidoCliente}</p>
                                             </div>
+
 
                                             <div className="col-12 col-md-6">
                                                 <p className="text-muted mb-1">Servicio:</p>
                                                 <p className="text-dark fw-normal">{datos.servicio}</p>
                                             </div>
 
+
                                             <div className="col-12 col-md-6">
                                                 <p className="text-muted mb-1">Teléfono:</p>
                                                 <p className="text-dark fw-normal">{datos.telefono}</p>
                                             </div>
+
 
                                             <div className="col-12 col-md-6">
                                                 <p className="text-muted mb-1">Equipo:</p>
@@ -155,15 +178,18 @@ function ServicioConfirmado() {
                                                 </p>
                                             </div>
 
+
                                             <div className="col-12">
                                                 <p className="text-muted mb-1">Dirección:</p>
                                                 <p className="text-dark fw-normal">{datos.direccion}</p>
                                             </div>
 
+
                                             <div className="col-12">
                                                 <p className="text-muted mb-1">Correo electrónico:</p>
                                                 <p className="text-dark fw-normal">{datos.gmail}</p>
                                             </div>
+
 
                                             <div className="col-12">
                                                 <p className="text-muted mb-1">Descripción del problema:</p>
@@ -172,6 +198,7 @@ function ServicioConfirmado() {
                                         </div>
                                     </div>
                                 </div>
+
 
                                 <div className="card-body text-center">
                                     <div className="alert border border-primary border-2 p-4 mb-4" style={{ backgroundColor: '#eff6ff', borderRadius: '0.75rem' }}>
@@ -182,6 +209,7 @@ function ServicioConfirmado() {
                                     </div>
                                 </div>
 
+
                                 <div className="d-flex gap-3 mt-4 justify-content-center flex-wrap">
                                     <button
                                         onClick={() => navigate("/Formulario")}
@@ -190,7 +218,7 @@ function ServicioConfirmado() {
                                     >
                                         Cancelar / Editar
                                     </button>
-                                    
+                                   
                                     <button
                                         onClick={confirmarReserva}
                                         className="btn btn-success py-3 px-5 rounded-3 fw-bold shadow"
@@ -208,5 +236,6 @@ function ServicioConfirmado() {
         </section>
     )
 }
+
 
 export default ServicioConfirmado;

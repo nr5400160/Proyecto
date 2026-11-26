@@ -21,8 +21,21 @@ const RegistroAdmin = () => {
     rol: "2" 
   });
 
-  const handleChange = (campo) => (e) =>
-    setFormData({ ...formData, [campo]: e.target.value });
+ const handleChange = (campo) => (e) => {
+    let valor = e.target.value;
+
+    // Solo letras, tildes, ñ y espacios para nombres y apellidos
+    if (['nombre_1', 'nombre_2', 'apellido_1', 'apellido_2'].includes(campo)) {
+      valor = valor.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');
+    }
+
+    // Solo números y máximo 10 dígitos para documento y teléfono
+    if (['documento', 'telefono'].includes(campo)) {
+      valor = valor.replace(/\D/g, '').slice(0, 10);
+    }
+
+    setFormData({ ...formData, [campo]: valor });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,7 +58,7 @@ const RegistroAdmin = () => {
       };
 
       
-      const resp = await fetchseguro("http://localhost:3001/api/admin/crear-usuario", {
+      const resp = await fetchseguro("https://localhost:3001/api/admin/crear-usuario", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
